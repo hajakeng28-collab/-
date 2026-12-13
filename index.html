@@ -190,7 +190,7 @@ h1{animation-delay:var(--t)}h1 span{animation-delay:calc(var(--t) + .25s)}.sw{an
 .ln{position:relative}
 .ln a{position:relative;z-index:1;transition:color .3s}
 .ln a.on{border-color:transparent;color:var(--o)}
-.ni{position:absolute;left:0;top:0;width:0;height:0;border:1.5px solid var(--o);border-radius:99px;background:rgba(255,122,26,.12);pointer-events:none;opacity:0;z-index:0;transition:transform .6s cubic-bezier(.22,.8,.2,1),width .6s cubic-bezier(.22,.8,.2,1),height .6s cubic-bezier(.22,.8,.2,1),opacity .3s}
+.ni{position:absolute;left:0;top:0;width:0;height:0;border:1.5px solid var(--o);border-radius:99px;background:rgba(255,122,26,.12);pointer-events:none;opacity:0;z-index:0;will-change:transform,width;transition:transform .5s cubic-bezier(.22,.8,.2,1),width .5s cubic-bezier(.22,.8,.2,1),opacity .25s}
 .more{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:12px;padding:13px 16px;border:1px solid var(--o);border-radius:16px;background:transparent;color:var(--o);font:600 16px var(--ff);cursor:pointer;transition:background .25s,color .25s}
 .more:hover{background:var(--o);color:#2a1200}
 .more i{font-style:normal;display:inline-block;animation:bobd 1.4s ease-in-out infinite}
@@ -471,6 +471,47 @@ const _g=go;go=function(s){if(!val())return _g(s);_g(s);burst(s);const c0=calc(v
  const measure=()=>{w=m.firstElementChild.offsetWidth||1};measure();addEventListener('resize',measure);
  const step=()=>{raf=0;const d=scrollY-y;y=scrollY;x-=(d>=0?1:-1)*(.7+Math.min(40,Math.abs(d))*.4);x=((x%w)-w)%w;m.style.transform=`translateX(${x.toFixed(2)}px)`;if(on)raf=requestAnimationFrame(step)};
  new IntersectionObserver(es=>{on=es[0].isIntersecting;if(on&&!raf){y=scrollY;raf=requestAnimationFrame(step)}}).observe(mq);
+})();
+
+/* ป็อปอัปผลคำนวณ: ค้างไว้จนกว่าจะปิดเอง */
+function popCalc(c,done){
+ if(popCalc.e)popCalc.e();
+ if(RMo){done();return}
+ const el=document.createElement('div');el.id='cx';
+ let tk='';for(let i=0;i<=10;i++)tk+=`<line x1="100" y1="24" x2="100" y2="${i%5?29:32}" transform="rotate(${-90+18*i} 100 100)"/>`;
+ el.innerHTML=`<div class="cxc" role="dialog" aria-modal="true" aria-label="สรุปการคำนวณค่าไฟ"><button class="cxx" type="button" aria-label="ปิด">×</button><svg class="gg" viewBox="0 0 200 116"><path class="g0" pathLength="1" d="M20 100A80 80 0 0 1 180 100"/><path class="g1" pathLength="1" d="M20 100A80 80 0 0 1 180 100"/><g class="tk">${tk}</g><g class="nd"><path d="M100 100V38"/><circle cx="100" cy="100" r="7"/></g></svg><b class="cu">0</b><small>หน่วย</small><ul class="cs"><li style="animation-delay:.35s"><span>เลือกอัตรา</span><em>ประเภท ${c.k}</em></li><li style="animation-delay:.65s"><span>ค่าไฟฟ้าฐาน</span><em>${f(c.base)}</em></li><li style="animation-delay:.95s"><span>ค่าบริการ + Ft + VAT</span><em>${f(c.add)}</em></li><li class="tt" style="animation-delay:1.25s"><span>รวมทั้งสิ้น</span><em>${f(c.total)} บาท</em></li></ul><button class="more" id="cxgo" type="button">ดูรายละเอียดเพิ่มเติม <i>↓</i></button></div>`;
+ el.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
+ document.body.appendChild(el);
+ const r=Math.min(1,c.u/600),cu=el.querySelector('.cu'),cc=el.querySelector('.cxc'),t0=performance.now();
+ setTimeout(()=>{el.querySelector('.g1').style.strokeDashoffset=1-r;el.querySelector('.nd').style.transform=`rotate(${-90+180*r}deg)`},80);
+ (function s(t){const k=Math.min(1,(t-t0)/1000);cu.textContent=Math.round(c.u*(1-Math.pow(1-k,3)));if(k<1&&cu.isConnected)requestAnimationFrame(s)})(t0);
+ setTimeout(()=>{if(!el.isConnected)return;for(let i=0;i<12;i++){const k=document.createElement('i'),a=-Math.PI/2+(Math.random()-.5)*2.4,d=90+Math.random()*90;k.className='coin';k.textContent='฿';k.style.cssText=`--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-40}px;--r:${Math.round((Math.random()-.5)*720)}deg;animation-delay:${i*25}ms`;cc.appendChild(k)}},1250);
+ let fin=false;
+ const onKey=e=>{if(e.key==='Escape')end()};
+ const end=()=>{if(fin)return;fin=true;popCalc.e=null;removeEventListener('keydown',onKey);el.classList.add('out');setTimeout(()=>el.remove(),270);done()};
+ popCalc.e=end;
+ addEventListener('keydown',onKey);
+ el.addEventListener('click',e=>{if(e.target===el)end()});
+ el.querySelector('.cxx').onclick=end;
+ el.querySelector('#cxgo').onclick=()=>{end();setTimeout(()=>glideTo('rc'),280)};
+}
+
+/* เลื่อนหน้าแบบมีจังหวะ (ประมาณครึ่งวินาทีถึงหนึ่งวินาที) */
+const navH=()=>$('.nav').offsetHeight;
+function glide(y,d,done){const hr=document.documentElement,s=scrollY,dy=y-s;if(RMo||Math.abs(dy)<4){hr.style.scrollBehavior='auto';scrollTo(0,y);hr.style.scrollBehavior='';if(done)done();return}const D=d||Math.min(900,Math.max(520,Math.abs(dy)*.35)),t0=performance.now();hr.style.scrollBehavior='auto';(function st(t){const k=Math.min(1,(t-t0)/D),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;scrollTo(0,s+dy*e);if(k<1)requestAnimationFrame(st);else{hr.style.scrollBehavior='';if(done)done()}})(t0)}
+function glideTo(id,done){const el=document.getElementById(id);if(!el){if(done)done();return}glide(id==='home'?0:Math.max(0,el.getBoundingClientRect().top+scrollY-navH()-12),undefined,done)}
+/* แถบเมนูเลื่อนตามส่วนที่กำลังอ่าน */
+(()=>{const nav=$('.ln'),links=$$('.ln a');if(!nav||!links.length)return;
+ const ind=document.createElement('i');ind.className='ni';nav.insertBefore(ind,nav.firstChild);
+ const ids=links.map(a=>a.getAttribute('href').slice(1));
+ const cache=new Map();const meas=a=>{let m=cache.get(a);if(!m){m={x:a.offsetLeft,y:a.offsetTop,w:a.offsetWidth,h:a.offsetHeight};cache.set(a,m)}return m};const move=a=>{const m=meas(a);if(!ind.dataset.ok){ind.dataset.ok=1;ind.style.transition='none';ind.style.width=m.w+'px';ind.style.height=m.h+'px';ind.style.transform=`translate(${m.x}px,${m.y}px)`;ind.offsetWidth;ind.style.transition='';}else{ind.style.width=m.w+'px';ind.style.height=m.h+'px';ind.style.transform=`translate(${m.x}px,${m.y}px)`}ind.style.opacity=1};
+ const setOn=a=>{links.forEach(x=>x.classList.toggle('on',x===a));move(a)};
+ let lock=false;links.forEach((a,i)=>a.addEventListener('click',e=>{e.preventDefault();lock=true;cy=i;setOn(a);glideTo(ids[i],()=>{lock=false;spy()})}));
+ let tk=0;
+ const secs=ids.map(id=>document.getElementById(id));let cy=-1;const spy=()=>{tk=0;if(lock)return;const lim=navH()+innerHeight*.4;let cur=0;for(let i=0;i<secs.length;i++){const el=secs[i];if(el&&el.getBoundingClientRect().top<=lim)cur=i}if(cur!==cy){cy=cur;setOn(links[cur])}};
+ addEventListener('scroll',()=>{tk||(tk=requestAnimationFrame(spy))},{passive:true});
+ addEventListener('resize',()=>{cache.clear();const a=$('.ln a.on');if(a)move(a)});
+ const fix=()=>{cache.clear();const a=$('.ln a.on');if(a)move(a)};setTimeout(fix,80);document.fonts&&document.fonts.ready.then(fix);
 })();
 
 reset();hist();
